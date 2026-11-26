@@ -15,8 +15,9 @@ namespace stale_action {
 // Installs the detour once, in mode 1 (fixed) or 2 (the probe: every case logged, nothing changed),
 // and writes the line that says so - or refused and why: the entry's bytes are not the game's own
 // (another plugin's patch, or another version), or the system refused memory. At most
-// linesPerMinute case lines a minute (0: none).
-bool Install(int mode, uint32_t linesPerMinute, LogFn log);
+// linesPerMinute lines a minute (0: none). With trace ([Diagnostics] StaleActionSequenceTrace),
+// every change of a HighProcess's animation data gets a line too, whatever its action held.
+bool Install(int mode, uint32_t linesPerMinute, bool trace, LogFn log);
 
 }  // namespace stale_action
 }  // namespace ecf

@@ -67,7 +67,8 @@ int ReadInt(const char* section, const char* key, int fallback) {
 }
 
 bool InstallStaleActionSequence(int mode, uint32_t linesPerMinute) {
-	return ecf::stale_action::Install(mode, linesPerMinute, &Log);
+	const bool trace = g_iniPath[0] != '\0' && ReadInt("Diagnostics", "StaleActionSequenceTrace", 0) != 0;
+	return ecf::stale_action::Install(mode, linesPerMinute, trace, &Log);
 }
 
 // The collection. A new fix is one more row: its key under [Fixes], its default, the highest value

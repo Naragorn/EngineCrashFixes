@@ -1,0 +1,83 @@
+# EngineCrashFixes, StaleActionSequence (src/fixes/StaleActionSequenceLogic.h), in the game.
+#
+# A hostile spellcaster - a Dremora Churl mage that does not summon (00000FCB, Oblivion.esm) - is
+# placed beside the player (untouchable: tgm) and fights, casting at the player. Six times, three
+# and a half seconds apart, it is put into an action, and its 3D is rebuilt half a second later with
+# xOBSE's Update3D: Set3D(NULL) at once - the unload drops its animation data, SetAnimData(0) at
+# 0x004E123D - and a reload queued, which attaches new data a moment later (the animation set up
+# 0x004E3490, SetAnimData at 0x004E384C).
+# - Cycles 1 to 3: PlayGroup CastSelf - a script animation, action 12 with a sequence
+#   (Actor::SetAnimAction from 0x0051088F), so the action is sure to hold one at the unload. (In the
+#   runs of 2026-11-26 the sequence read as the group the caster was moving in - Idle, Forward,
+#   Backward - not CastSelf.)
+# - Cycles 4 to 6: Cast of Restore Health (00027442) on itself. A fighting caster may ignore it;
+#   then the unload meets whatever it is doing - in the runs of 2026-11-26 twice its own CastTarget
+#   at the player (action 2 and 3, group 36), the state of the crash.
+# Then ten seconds left alone: the caster goes on fighting and casting with its new animations
+# (OBVR's "Spell release: ... for another caster" and "attack action lasted" lines).
+#
+# What the plugin's log should show (tests/harness/run.py checks it; the INIs turn the trace on, a
+# line for every change of a high process's animations):
+# - probe (StaleActionSequence=2): at an unload, the action left pointing at the old animations'
+#   sequence ("a sequence that no longer exists"), still there when the new animations come;
+# - fix (1): at an unload, the action reset to none before the data was freed ("reads 00000000"),
+#   and the new animations come to an action that holds nothing;
+# - off (0): no line about a case.
+#
+# Run through tests/harness/run.py probe|fix|off, which starts OBVR's runner with this build, the
+# mode's INI and OBVR.dll, and reads EngineCrashFixes.log out of the run's slot.
+
+ini Hands Enabled=1
+console-at ready tgm
+console-at ready player.placeatme 00000FCB 1
+console-at cast1 {actor}.playgroup CastSelf 1
+console-at rebuild1 {actor}.update3d
+console-at cast2 {actor}.playgroup CastSelf 1
+console-at rebuild2 {actor}.update3d
+console-at cast3 {actor}.playgroup CastSelf 1
+console-at rebuild3 {actor}.update3d
+console-at cast4 {actor}.cast 00027442
+console-at rebuild4 {actor}.update3d
+console-at cast5 {actor}.cast 00027442
+console-at rebuild5 {actor}.update3d
+console-at cast6 {actor}.cast 00027442
+console-at rebuild6 {actor}.update3d
+
+expect HandScript: finished
+expect HandScript: actors - 1 loaded
+reject HandScript: WARNING
+
+wait 12
+right pos 0.20 -0.40 -0.30
+left pos -0.20 -0.40 -0.30
+wait 1
+mark ready
+wait 6
+mark near
+wait 1
+mark cast1
+wait 0.5
+mark rebuild1
+wait 3
+mark cast2
+wait 0.5
+mark rebuild2
+wait 3
+mark cast3
+wait 0.5
+mark rebuild3
+wait 3
+mark cast4
+wait 0.5
+mark rebuild4
+wait 3
+mark cast5
+wait 0.5
+mark rebuild5
+wait 3
+mark cast6
+wait 0.5
+mark rebuild6
+wait 10
+mark end
+wait 1

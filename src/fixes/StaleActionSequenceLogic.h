@@ -266,4 +266,50 @@ inline int FormatCase(char* out, size_t capacity, const Case& c) {
 	                     group, c.after, c.after == c.sequence ? ", a sequence that no longer exists" : "", c.number);
 }
 
+// [Diagnostics] StaleActionSequenceTrace: every change of a HighProcess's animation data, whatever its
+// action held - to see in the game what the fix sees.
+inline const char* VerdictWords(Verdict verdict) {
+	switch (verdict) {
+		case Verdict::NotHighProcess:
+			return "not a high process";
+		case Verdict::SameData:
+			return "no change";
+		case Verdict::NoSequence:
+			return "no sequence";
+		case Verdict::LoadIndex:
+			return "the save loader's index - left";
+		case Verdict::OwnedElsewhere:
+			return "the new or the first-person animations' - left";
+		case Verdict::FreedWithOld:
+			return "the old animations' - stale after this change";
+		case Verdict::AlreadyStale:
+			return "freed before - stale already";
+	}
+	return "?";
+}
+
+// The trace's line for a change (Case's act and after are not used).
+inline int FormatTrace(char* out, size_t capacity, const Case& c) {
+	char who[64];
+	if (c.refKnown) {
+		std::snprintf(who, sizeof(who), "actor %08X (base %08X)", c.refId, c.baseId);
+	} else {
+		std::snprintf(who, sizeof(who), "an actor (its reference not known)");
+	}
+	char group[48] = "";
+	if (c.group >= 0) {
+		const char* name = GroupName(c.group);
+		if (name != nullptr) {
+			std::snprintf(group, sizeof(group), " (group %d %s)", c.group, name);
+		} else {
+			std::snprintf(group, sizeof(group), " (group %d)", c.group);
+		}
+	}
+	return std::snprintf(out, capacity,
+	                     "Stale action sequence trace: %s, %s (animation data %08X -> %08X, caller %08X): action %d, "
+	                     "sequence %08X%s - %s",
+	                     who, ChangeKind(c.oldData, c.newData), c.oldData, c.newData, c.caller, c.action, c.sequence,
+	                     group, VerdictWords(c.verdict));
+}
+
 }  // namespace ecf::stale_action

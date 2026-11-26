@@ -19,8 +19,8 @@ away or builds them anew (its 3D is unloaded on a cell change, or a script
 rebuilds it), it forgets to clear that memory. The actor then points at an
 animation that no longer exists. The next time the actor has a spell ready,
 the game looks at that animation. Usually it reads leftovers and nothing
-happens. When that memory has already been given back to Windows, the game
-crashes.
+happens. When that memory has already been given back to the system, the
+game crashes.
 
 **The fix.** When an actor's animations go away in the middle of an action,
 the plugin clears the action first, the same way the game clears it in other
@@ -43,6 +43,9 @@ To remove it, delete them.
 - `[Log] LinesPerMinute=20` is how many lines a fix may write in a minute
   while you play. The ones past that are counted, and the count is written
   with the next line.
+- `[Diagnostics] StaleActionSequenceTrace=1` writes a line for every change
+  of an actor's animations, whatever its action held. Many lines; only for
+  checking.
 
 ## The log
 
@@ -54,8 +57,27 @@ is still there.
 Each time a fix acts, it writes a line. For example:
 
 ```
-Stale action sequence (fixed): actor 140045D6 (base 140040EE), its animations dropped (animation data 2A3B4C50 -> 00000000, caller 004E1242) in the middle of action 2 with sequence 251AD9B4 (the old animations', group 34 CastSelf) - action reset to none before the change; afterwards the sequence reads 00000000 (case 3)
+Stale action sequence (fixed): actor FF000F83 (base 00000FCB), its animations dropped (animation data 1DA2D358 -> 00000000, caller 004E1242) in the middle of action 3 with sequence 5E08ED80 (the old animations', group 36 CastTarget) - action reset to none before the change; afterwards the sequence reads 00000000 (case 4)
 ```
+
+## Tested
+
+Checked in the game on 2026-11-26, under Proton on Linux, with a test script
+(`tests/harness/`). A hostile Dremora mage fights the player, and six times its
+3D is rebuilt (xOBSE's Update3D) while it is doing something.
+
+- `StaleActionSequence=2`, only logging: five times the mage's action was left
+  pointing at animations that had just been freed, twice in the middle of its
+  own spell at the player. The pointer was still there when its new animations
+  came.
+- `StaleActionSequence=1`: all five were cleared before the old animations
+  were freed, and no later change found a freed pointer.
+- In all three runs (logging, on, off) the mage went on fighting: it cast 5 to
+  7 spells after the first rebuild.
+
+The crash itself was not reproduced. It needs the freed memory to have been
+handed back to the system first, which this test does not force. The plugin
+has not been run on Windows yet.
 
 ## Compatibility
 

@@ -192,6 +192,44 @@ void TestWords() {
 	      "a stale one with no known reference: said so, no group read");
 }
 
+void TestTrace() {
+	std::printf("The trace's words\n");
+	Check(std::strcmp(VerdictWords(Verdict::NoSequence), "no sequence") == 0 &&
+	          std::strcmp(VerdictWords(Verdict::LoadIndex), "the save loader's index - left") == 0 &&
+	          std::strcmp(VerdictWords(Verdict::OwnedElsewhere), "the new or the first-person animations' - left") == 0 &&
+	          std::strcmp(VerdictWords(Verdict::FreedWithOld), "the old animations' - stale after this change") == 0 &&
+	          std::strcmp(VerdictWords(Verdict::AlreadyStale), "freed before - stale already") == 0,
+	      "each verdict a traced change can have");
+	Check(std::strcmp(VerdictWords(Verdict::NotHighProcess), "not a high process") == 0 &&
+	      std::strcmp(VerdictWords(Verdict::SameData), "no change") == 0,
+	      "and the two that are not traced");
+
+	Case c;
+	c.verdict = Verdict::NoSequence;
+	c.refKnown = true;
+	c.refId = 0xFF000F92;
+	c.baseId = 0x00000FCB;
+	c.caller = 0x004E1242;
+	c.oldData = 0x2A3B4C50;
+	c.newData = 0;
+	c.action = -1;
+	c.sequence = 0;
+	char line[512];
+	const int n = FormatTrace(line, sizeof(line), c);
+	std::printf("        %s\n", line);
+	Check(n > 0 && std::strstr(line, "Stale action sequence trace: actor FF000F92 (base 00000FCB), its animations dropped") &&
+	          std::strstr(line, "action -1, sequence 00000000 - no sequence"),
+	      "a traced change: who, what, the action and the sequence, and the verdict");
+	c.verdict = Verdict::FreedWithOld;
+	c.action = 12;
+	c.sequence = 0x251AD9B4;
+	c.group = 34;
+	FormatTrace(line, sizeof(line), c);
+	std::printf("        %s\n", line);
+	Check(std::strstr(line, "action 12, sequence 251AD9B4 (group 34 CastSelf) - the old animations' - stale after this change") != nullptr,
+	      "...with the group when it was read");
+}
+
 }  // namespace
 
 int main() {
@@ -200,6 +238,7 @@ int main() {
 	TestOwnership();
 	TestCallers();
 	TestWords();
+	TestTrace();
 	if (g_failures != 0) {
 		std::printf("%d check(s) failed\n", g_failures);
 		return 1;

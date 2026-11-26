@@ -20,6 +20,7 @@ using SetAnimDataFn = void(__fastcall*)(UInt32 process, UInt32 edx, UInt32 data)
 using SetCurrentActionFn = void(__fastcall*)(UInt32 process, UInt32 edx, UInt32 action, UInt32 sequence);
 
 Mode g_mode = Mode::Off;
+bool g_trace = false;  // [Diagnostics] StaleActionSequenceTrace
 LogFn g_log = nullptr;
 SetAnimDataFn g_original = nullptr;
 SRWLOCK g_budgetLock = SRWLOCK_INIT;
@@ -71,20 +72,30 @@ int GroupOf(UInt32 sequence) {
 	return group != 0 ? *reinterpret_cast<const UInt8*>(group + kGroupCodeOffset) : -1;
 }
 
-void Report(const Case& c) {
+// Whether a line may be written now (the budget per minute), saying first how many the minute before
+// left out.
+bool TakeLine() {
 	uint32_t held = 0;
 	AcquireSRWLockExclusive(&g_budgetLock);
 	const bool write = g_budget.Take(GetTickCount64(), &held);
 	ReleaseSRWLockExclusive(&g_budgetLock);
 	if (held != 0) {
-		g_log("Stale action sequence: %u more case(s) in the minute before, not written (at most %u a minute)", held,
+		g_log("Stale action sequence: %u more line(s) in the minute before, not written (at most %u a minute)", held,
 		      g_budget.PerMinute());
 	}
-	if (!write) {
-		return;
-	}
+	return write;
+}
+
+void Report(const Case& c) {
 	char line[640];
-	if (FormatCase(line, sizeof(line), c) > 0) {
+	if (TakeLine() && FormatCase(line, sizeof(line), c) > 0) {
+		g_log("%s", line);
+	}
+}
+
+void Trace(const Case& c) {
+	char line[640];
+	if (TakeLine() && FormatTrace(line, sizeof(line), c) > 0) {
 		g_log("%s", line);
 	}
 }
@@ -109,12 +120,12 @@ void __cdecl OnSetAnimData(UInt32 process, UInt32 newData, UInt32 returnAddress,
 	}
 	const Verdict verdict = Judge(f);
 	const Act act = ActFor(g_mode, verdict);
-	if (act == Act::Leave) {
+	if (act == Act::Leave && !g_trace) {
 		g_original(process, 0, newData);
 		return;
 	}
-	// Read while everything is still there: the action, and the group of a sequence the old data
-	// still holds. A sequence freed before this call is never read.
+	// Read while everything is still there: the action, and the group of a sequence the old or the
+	// new data holds. A sequence freed before this call is never read.
 	Case c;
 	c.act = act;
 	c.verdict = verdict;
@@ -123,13 +134,21 @@ void __cdecl OnSetAnimData(UInt32 process, UInt32 newData, UInt32 returnAddress,
 	c.newData = newData;
 	c.action = *reinterpret_cast<const SInt16*>(process + kActionOffset);
 	c.sequence = f.sequence;
-	c.group = verdict == Verdict::FreedWithOld ? GroupOf(f.sequence) : -1;
+	const bool alive = f.ownedByOld || f.ownedByNew || f.ownedByFirstPerson;
+	c.group = alive ? GroupOf(f.sequence) : -1;
 	const UInt32 ref = RefOf(returnAddress, callerEsi, callerEbp, process);
 	if (ref != 0) {
 		c.refKnown = true;
 		c.refId = Read32(ref + kFormIdOffset);
 		const UInt32 base = Read32(ref + kRefBaseFormOffset);
 		c.baseId = base != 0 ? Read32(base + kFormIdOffset) : 0;
+	}
+	if (g_trace) {
+		Trace(c);
+	}
+	if (act == Act::Leave) {
+		g_original(process, 0, newData);
+		return;
 	}
 	if (act == Act::Reset) {
 		// The engine's own reset (0x005F8523): SetCurrentAction(-1, none) through the process's table.
@@ -148,7 +167,7 @@ const char* CallerState(const CallerSite& site) {
 
 }  // namespace
 
-bool Install(int mode, uint32_t linesPerMinute, LogFn log) {
+bool Install(int mode, uint32_t linesPerMinute, bool trace, LogFn log) {
 	static bool s_done = false;
 	if (s_done) {
 		return g_original != nullptr;
@@ -156,6 +175,7 @@ bool Install(int mode, uint32_t linesPerMinute, LogFn log) {
 	s_done = true;
 	g_log = log;
 	g_mode = ModeOf(mode);
+	g_trace = trace;
 	g_budget.SetPerMinute(linesPerMinute);
 	if (g_mode == Mode::Off) {
 		log("StaleActionSequence: off - the game's own code runs");
@@ -194,11 +214,12 @@ bool Install(int mode, uint32_t linesPerMinute, LogFn log) {
 		return false;
 	}
 	log("StaleActionSequence: installed (%s) at %08X - %s; the actor is named for the calls from 004D83F8 (%s) and "
-	    "004E123D (%s); at most %u case line(s) a minute",
+	    "004E123D (%s); at most %u line(s) a minute%s",
 	    g_mode == Mode::Fix ? "fixed" : "probe", kSetAnimData,
 	    g_mode == Mode::Fix ? "an actor's action whose animations are freed is reset to none, and each case logged"
 	                        : "each case is logged and nothing changed",
-	    CallerState(kCallers[0]), CallerState(kCallers[1]), linesPerMinute);
+	    CallerState(kCallers[0]), CallerState(kCallers[1]), linesPerMinute,
+	    g_trace ? "; the trace on: every change of a high process's animations logged" : "");
 	return true;
 }
 
