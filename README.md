@@ -37,8 +37,17 @@ in the player's hand.
 
 **Why.** An animation moves a model through small blending parts. Here the
 animation still pointed at a part that had been freed, and the memory already
-held something else: a file name. What frees the part while the animation
-still uses it is not known yet.
+held something else: a file name.
+
+**What it found (2026-12-04).** The probe named the animation in a test run
+that crashed the same way: the spell orb the VR mod OBVR shows in the casting
+hand. When a save loads, the game strips the blending parts from everything
+hanging in the player's first-person skeleton, so it can set up its own
+animations again. The orb hangs there too and kept playing its own animation,
+which still pointed at the stripped parts. OBVR now takes the orb away before
+the game does that (OBVR branch `orb-load-crash-1204`). So that crash was a
+mod's, not the game's. The probe stays: other mods that hang animated models
+on a skeleton can run into the same thing.
 
 **What it does.** This is not a fix yet. Each time an animation is about to
 use its parts, the plugin checks that each one still is a blending part. When

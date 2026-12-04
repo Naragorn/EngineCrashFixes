@@ -32,7 +32,16 @@
 //   a NiBlendFloat/BoolInterpolator, and of a 49-byte copy of that file name. So the item pointed at a
 //   blend interpolator that was freed and whose block the game handed out again.
 //
-// What is not known, and what this probe is for: who freed it while the item still pointed at it.
+// Found with this probe (harness crash-fire-load 2026-12-04, OBVR's log and the probe's nine lines):
+// the sequence was OBVR's spell orb ("SpecialIdle_Projectile" on its copy of Fireball.NIF, hung on the
+// first-person "Bip01 L Hand"). A load's PlayerCharacter::Revert 0x0066CF80 runs Animation::Revert
+// 0x00473AA0 on the first-person animation data, and Animation::ClearControllersInterpolators
+// 0x00473120 sets every NiSingleInterpController's interpolator under the first-person root to none -
+// the orb's too, while the orb's own sequence stayed active (verdict "the controller took another
+// interpolator", each holding 00000000). Fixed in OBVR (orb-load-crash-1204): the orb is let go before
+// that strip. The probe stays for any other model with its own sequences under a stripped root.
+//
+// What this probe is for: who freed a blend interpolator while an item still pointed at it.
 // The probe runs at the function's entry, before the original, and changes nothing: for each item whose
 // blend interpolator does not carry one of the seven vtables it writes one line - the sequence, its
 // manager's model, the item, what the dead block reads now, the item's controller, the node it drives
