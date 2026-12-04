@@ -26,6 +26,27 @@ game crashes.
 the plugin clears the action first, the same way the game clears it in other
 places. The actor simply starts its next action fresh.
 
+### 2. An animation that uses a part already thrown away (`StaleBlendInterpolator`, a probe)
+
+**The crash.** A crash logger shows the crash at `0x006C6E0E`, named
+`NiControllerSequence_UpdateControlledBlocks` by Crash Logger Improved, with
+`NiControllerSequence_Update` and `NiControllerManager_UpdateActiveSequences`
+below it. One register holds the name of an animation file where an address
+should be. It was seen once, right after loading a save, with a spell's effect
+in the player's hand.
+
+**Why.** An animation moves a model through small blending parts. Here the
+animation still pointed at a part that had been freed, and the memory already
+held something else: a file name. What frees the part while the animation
+still uses it is not known yet.
+
+**What it does.** This is not a fix yet. Each time an animation is about to
+use its parts, the plugin checks that each one still is a blending part. When
+one is not, it writes a line: the animation, the model it belongs to, what the
+memory holds now, and what the part it moves says about who let it go. Then
+the game goes on exactly as without the plugin. If it was going to crash, it
+still crashes, but the log says why, and the cause can then be fixed.
+
 ## Install
 
 Needs [xOBSE](https://github.com/llde/xOBSE) and Oblivion 1.2.0.416 (tested
@@ -40,6 +61,9 @@ To remove it, delete them.
 - `[Fixes] StaleActionSequence=1` turns the fix on, `0` leaves the game's own
   code, `2` only writes each case into the log and changes nothing. Use 2 to
   see whether it happens in your game.
+- `[Fixes] StaleBlendInterpolator=2` turns the probe on (the default), `0`
+  turns it off. It only writes into the log and changes nothing. Each stale
+  part gets one line, not one every frame.
 - `[Log] LinesPerMinute=20` is how many lines a fix may write in a minute
   while you play. The ones past that are counted, and the count is written
   with the next line.
@@ -78,6 +102,9 @@ Checked in the game on 2026-11-26, under Proton on Linux, with a test script
 The crash itself was not reproduced. It needs the freed memory to have been
 handed back to the system first, which this test does not force. The plugin
 has not been run on Windows yet.
+
+The `StaleBlendInterpolator` probe has unit tests only (`tests/`, some of them
+against memory that faults). It has not run in the game yet.
 
 ## Compatibility
 

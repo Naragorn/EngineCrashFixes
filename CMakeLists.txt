@@ -21,7 +21,8 @@ add_library(detour STATIC src/CodeWriter.cpp src/EntryDetour.cpp src/fixes/SetAn
 target_include_directories(detour PUBLIC src)
 
 # One source per fix, beside the memory helpers they share.
-add_library(fixes STATIC src/Memory.cpp src/fixes/StaleActionSequence.cpp)
+add_library(fixes STATIC src/Memory.cpp src/fixes/StaleActionSequence.cpp
+	src/fixes/GuardedRead.cpp src/fixes/StaleBlendDescribe.cpp src/fixes/StaleBlendInterpolator.cpp)
 target_include_directories(fixes PUBLIC src)
 target_link_libraries(fixes PUBLIC detour)
 
@@ -45,6 +46,23 @@ add_test(NAME LogBudgetTest COMMAND LogBudgetTest)
 add_executable(StaleActionSequenceTest tests/StaleActionSequenceTest.cpp)
 target_link_libraries(StaleActionSequenceTest PRIVATE logic)
 add_test(NAME StaleActionSequenceTest COMMAND StaleActionSequenceTest)
+
+add_executable(StaleBlendInterpolatorTest tests/StaleBlendInterpolatorTest.cpp)
+target_link_libraries(StaleBlendInterpolatorTest PRIVATE logic)
+add_test(NAME StaleBlendInterpolatorTest COMMAND StaleBlendInterpolatorTest)
+
+# Windows only: the guarded reads and the probe's description against pages that fault.
+add_executable(GuardedReadTest tests/GuardedReadTest.cpp src/fixes/GuardedRead.cpp)
+target_include_directories(GuardedReadTest PRIVATE src)
+add_test(NAME GuardedReadTest COMMAND GuardedReadTest)
+
+add_executable(StaleBlendDescribeTest tests/StaleBlendDescribeTest.cpp src/fixes/GuardedRead.cpp src/fixes/StaleBlendDescribe.cpp)
+target_include_directories(StaleBlendDescribeTest PRIVATE src)
+add_test(NAME StaleBlendDescribeTest COMMAND StaleBlendDescribeTest)
+
+# Not a test: the probe's common path timed (StaleBlendInterpolator's cost per call, 32-bit, this build).
+add_executable(StaleBlendInterpolatorBench tests/StaleBlendInterpolatorBench.cpp src/fixes/GuardedRead.cpp)
+target_include_directories(StaleBlendInterpolatorBench PRIVATE src)
 
 add_executable(SetAnimDataStubTest tests/SetAnimDataStubTest.cpp)
 target_link_libraries(SetAnimDataStubTest PRIVATE detour)
