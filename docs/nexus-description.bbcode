@@ -1,0 +1,53 @@
+[size=5][b]Engine Crash Fixes[/b][/size]
+
+Fixes for crashes in the original Oblivion (2006) engine, in one xOBSE plugin. Each fix has its own switch. More fixes will be added over time.
+
+[size=4][b]The fixes[/b][/size]
+[b]1. A caster's action after its animations are gone[/b]
+[i]The crash:[/i] a crash logger shows it at [b]0x005F4406[/b] (Actor_ProcessMagicEffect+0x26 in Crash Logger Improved), often with sub_5FAAE0 right below it. It can come after a load or a cell change. The one this fix was made for came when the player was sent to jail while a hostile spellcaster nearby had a spell ready.
+
+[i]Why:[/i] every actor remembers the animation of what it is doing right now, for example a spell it is casting. When the game throws the actor's animations away or builds them anew (on a cell change, or when a script rebuilds the actor), it forgets to clear that memory. Usually nothing happens. But if that memory has already been handed back to the system, the game crashes the next time the actor has a spell ready.
+
+[i]The fix:[/i] when an actor's animations go away in the middle of an action, the plugin clears the action first, the way the game does it in other places. The actor simply starts its next action fresh.
+
+[b]2. A probe for a crash at 0x006C6E0E[/b] (NiControllerSequence_UpdateControlledBlocks)
+Not a fix yet. When an animation is about to use a part of a model that was already thrown away, it writes a line into the log saying which animation and which model. It changes nothing. If you get this crash, the log helps find the fix.
+
+[size=4][b]Tested[/b][/size]
+In the game, with a test script: a hostile Dremora mage fights the player while its 3D is rebuilt six times in the middle of what it is doing. Without the fix the mage's action was left pointing at freed animations five times, twice in the middle of its own spell. With the fix all five were cleared in time. In every run the mage went on fighting and casting.
+
+The crash itself was not reproduced: it also needs the freed memory to be given back to the system first, which the test does not force.
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]Oblivion 1.2.0.416 (the Steam Game of the Year build is the one tested)
+[*][url=https://www.nexusmods.com/oblivion/mods/37952]xOBSE[/url]
+[/list]
+
+[size=4][b]Installing[/b][/size]
+Install it with your mod manager, or copy EngineCrashFixes.dll and EngineCrashFixes.ini into [b]Data/OBSE/Plugins[/b]. To remove it, delete them.
+
+[size=4][b]Settings[/b][/size]
+In EngineCrashFixes.ini:
+[list]
+[*][b]StaleActionSequence[/b]: 1 on (the default), 0 off, 2 only writes each case into the log and changes nothing. Use 2 to see whether it happens in your game.
+[*][b]StaleBlendInterpolator[/b]: 2 the probe on (the default), 0 off. It only writes into the log.
+[*][b]LinesPerMinute[/b]: how many lines a fix may write in a minute while you play (20).
+[/list]
+
+[size=4][b]The log[/b][/size]
+EngineCrashFixes.log in the game folder says at every start what each fix did: installed, off, or refused and why. The log of the start before is kept as EngineCrashFixes.log.prev, so after a crash the crashed session's log is still there.
+
+[size=4][b]Compatibility[/b][/size]
+[list]
+[*]Oblivion 1.2.0.416 only. The plugin checks the game's bytes at every spot it patches. If another plugin already patched a spot, it leaves that spot alone and the log says so.
+[*]Nothing about how the game plays changes. Only an actor whose animations are being thrown away loses the action it was in.
+[/list]
+
+[size=4][b]Found a crash?[/b][/size]
+Report it in the Bugs tab here or on [url=https://github.com/Naragorn/EngineCrashFixes/issues]GitHub[/url], with EngineCrashFixes.log and EngineCrashFixes.log.prev, your crash logger's log, what you did right before, and your list of OBSE plugins.
+
+[size=4][b]Source[/b][/size]
+Free and open source (GPL-3.0): [url=https://github.com/Naragorn/EngineCrashFixes]github.com/Naragorn/EngineCrashFixes[/url].
+
+Like it? Buy me a coffee on [url=https://ko-fi.com/somadb]Ko-fi[/url] (somadb is another project of mine; the link goes to me).
