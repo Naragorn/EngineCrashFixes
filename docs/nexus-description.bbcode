@@ -13,6 +13,8 @@ Fixes for crashes in the original Oblivion (2006) engine, in one xOBSE plugin. E
 [b]2. A probe for a crash at 0x006C6E0E[/b] (NiControllerSequence_UpdateControlledBlocks)
 Not a fix yet. When an animation is about to use a part of a model that was already thrown away, it writes a line into the log saying which animation and which model. It changes nothing. If you get this crash, the log helps find the fix.
 
+One cause it has found so far was a mod's, not the game's: the spell orb of the VR mod OBVR, fixed there. Other mods that hang animated models on a skeleton can run into the same thing, so the probe stays.
+
 [size=4][b]Tested[/b][/size]
 In the game, with a test script: a hostile Dremora mage fights the player while its 3D is rebuilt six times in the middle of what it is doing. Without the fix the mage's action was left pointing at freed animations five times, twice in the middle of its own spell. With the fix all five were cleared in time. In every run the mage went on fighting and casting.
 

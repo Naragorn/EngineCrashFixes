@@ -48,10 +48,12 @@ harness run of 2026-11-26, `artifacts/harness/`), cropped. Nexus pages of crash 
 
 ## Publishing checklist
 
-- [ ] Nadi's call: release now with one fix and the probe, or wait for the fix of 0x006C6E0E (the Windows session's
-      probe, branch probe-blendinterp-1203).
+- [x] Decided (Nadi, 2026-12-06): release now as 0.1, with one fix and the probe.
+- [x] `dist/EngineCrashFixes-0.1.zip` (sha256 70113b3d...) packed 2026-12-06 with the MSVC build 4cca4359, the one in
+      the Windows game since 2026-12-04 (built from 993e209; ff7b032 after it changed only a comment in the code).
+      The Linux game still has e07e1a85 of 2026-11-26, without the probe.
+- [ ] The OBVR version that carries the orb fix (branch orb-load-crash-1204), if the page is to name it.
 - [ ] The README's "has not been run on Windows yet": both games carry the plugin since 2026-12-02; say what ran on
       Windows, or keep the sentence.
-- [ ] `tools/package-release.sh 0.1` with the DLL that is in both games.
 - [ ] Draft created; short description and BBCode pasted; preview checked.
 - [ ] Publish. Then add the Nexus link to README.md and to OBVR's list of companion mods (OBVR's session).
