@@ -11,6 +11,9 @@ namespace ecf {
 // The dword at address into *out; false when it cannot be read.
 bool TryRead32(UInt32 address, UInt32* out);
 
+// The two dwords at address and address + 4, under one handler; false when either cannot be read.
+bool TryReadPair(UInt32 address, UInt32* first, UInt32* second);
+
 // The text at address into out (at most capacity - 1 characters, always ended); out is "" when the
 // address is 0 or cannot be read.
 void TryCopyString(UInt32 address, char* out, UInt32 capacity);

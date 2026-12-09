@@ -56,6 +56,26 @@ memory holds now, and what the part it moves says about who let it go. Then
 the game goes on exactly as without the plugin. If it was going to crash, it
 still crashes, but the log says why, and the cause can then be fixed.
 
+### 3. A script that removes the next thing in line (`CellScriptWalk`)
+
+**The crash.** A crash logger shows the crash at `0x004CB90A`, in
+`TESObjectCELL::RunScripts`. It was seen twice in test flights round the
+Imperial City with a large mod list, both times in the same wilderness cell.
+
+**Why.** Every frame the game runs the scripts of the things in the cells
+around you, one after the other. Before it runs a script it already notes
+which thing comes next. When the script then removes that next thing from the
+cell (deletes it, or moves it to another cell), the note points at memory
+that was given back, and the game goes on there. The same happens when the
+first thing in a cell's line removes itself.
+
+**The fix.** After each script the plugin checks that the line is still as it
+was. When it is not, the game goes on with the thing that is really next.
+In rare cases the rest of that one cell's scripts wait for the next frame.
+Each case gets a line in the log. That a script's removal is what caused the
+two crashes is read from the game's code, not yet seen in a run; the log line
+will show it.
+
 ## Install
 
 Needs [xOBSE](https://github.com/llde/xOBSE) and Oblivion 1.2.0.416 (tested
@@ -73,6 +93,8 @@ To remove it, delete them.
 - `[Fixes] StaleBlendInterpolator=2` turns the probe on (the default), `0`
   turns it off. It only writes into the log and changes nothing. Each stale
   part gets one line, not one every frame.
+- `[Fixes] CellScriptWalk=1` turns the fix on, `0` leaves the game's own
+  code, `2` only writes each case into the log and changes nothing.
 - `[Log] LinesPerMinute=20` is how many lines a fix may write in a minute
   while you play. The ones past that are counted, and the count is written
   with the next line.

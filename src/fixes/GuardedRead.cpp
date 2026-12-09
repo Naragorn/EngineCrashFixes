@@ -26,6 +26,16 @@ bool TryRead32(UInt32 address, UInt32* out) {
 	}
 }
 
+bool TryReadPair(UInt32 address, UInt32* first, UInt32* second) {
+	__try {
+		*first = Raw(address);
+		*second = Raw(address + 4);
+		return true;
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return false;
+	}
+}
+
 void TryCopyString(UInt32 address, char* out, UInt32 capacity) {
 	if (capacity == 0) {
 		return;

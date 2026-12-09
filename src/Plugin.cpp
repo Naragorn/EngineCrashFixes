@@ -2,6 +2,7 @@
 // PluginEntry and in each fix's Logic header.
 
 #include "PluginEntry.h"
+#include "fixes/CellScriptWalk.h"
 #include "fixes/StaleActionSequence.h"
 #include "fixes/StaleBlendInterpolator.h"
 
@@ -76,11 +77,16 @@ bool InstallStaleBlendInterpolator(int mode, uint32_t linesPerMinute) {
 	return ecf::stale_blend::Install(mode, linesPerMinute, &Log);
 }
 
+bool InstallCellScriptWalk(int mode, uint32_t linesPerMinute) {
+	return ecf::cell_walk::Install(mode, linesPerMinute, &Log);
+}
+
 // The collection. A new fix is one more row: its key under [Fixes], its default, the highest value
 // it knows, its install.
 const ecf::FixModule kFixes[] = {
 	{"StaleActionSequence", 1, 2, &InstallStaleActionSequence},
 	{"StaleBlendInterpolator", 2, 2, &InstallStaleBlendInterpolator},
+	{"CellScriptWalk", 1, 2, &InstallCellScriptWalk},
 };
 
 const ecf::Host kHost{&ResetLog, &Log, &IniFound, &ReadInt};
