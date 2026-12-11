@@ -3,8 +3,10 @@
 
 #include "PluginEntry.h"
 #include "fixes/CellScriptWalk.h"
+#include "fixes/FreedListedActor.h"
 #include "fixes/StaleActionSequence.h"
 #include "fixes/StaleBlendInterpolator.h"
+#include "fixes/TreeListLock.h"
 
 #include <windows.h>
 
@@ -81,12 +83,22 @@ bool InstallCellScriptWalk(int mode, uint32_t linesPerMinute) {
 	return ecf::cell_walk::Install(mode, linesPerMinute, &Log);
 }
 
+bool InstallFreedListedActor(int mode, uint32_t linesPerMinute) {
+	return ecf::freed_actor::Install(mode, linesPerMinute, &Log);
+}
+
+bool InstallTreeListLock(int mode, uint32_t linesPerMinute) {
+	return ecf::tree_list::Install(mode, linesPerMinute, &Log);
+}
+
 // The collection. A new fix is one more row: its key under [Fixes], its default, the highest value
 // it knows, its install.
 const ecf::FixModule kFixes[] = {
 	{"StaleActionSequence", 1, 2, &InstallStaleActionSequence},
 	{"StaleBlendInterpolator", 2, 2, &InstallStaleBlendInterpolator},
 	{"CellScriptWalk", 1, 2, &InstallCellScriptWalk},
+	{"FreedListedActor", 1, 2, &InstallFreedListedActor},
+	{"TreeListLock", 1, 2, &InstallTreeListLock},
 };
 
 const ecf::Host kHost{&ResetLog, &Log, &IniFound, &ReadInt};

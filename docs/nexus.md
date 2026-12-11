@@ -12,14 +12,14 @@ open.
 | Name | `Engine Crash Fixes` |
 | Category | Bug Fixes (or Utilities) |
 | Language | English |
-| Version | 0.1 (one fix and one probe; 1.0 when more fixes are in) |
+| Version | 0.2 (four fixes and one probe; 1.0 when more fixes are in) |
 | Author | Naragorn |
 | Classification | not adult |
 
 **Short description** (shown on the mod card):
 
-> Fixes for crashes in the Oblivion engine, one switch each. First: the crash at 0x005F4406
-> (Actor_ProcessMagicEffect) after a load or cell change. An xOBSE plugin, free and open source.
+> Fixes for crashes in the Oblivion engine, one switch each: 0x005F4406 (Actor_ProcessMagicEffect), 0x004CB90A,
+> 0x006744C2 and 0x0078C56C while travelling. An xOBSE plugin, free and open source.
 
 The crash address belongs in the short description: players search for the address their crash logger shows.
 
@@ -44,6 +44,8 @@ harness run of 2026-11-26, `artifacts/harness/`), cropped. Nexus pages of crash 
 
 ## Changelog
 
+- 0.2: three more fixes - CellScriptWalk (0x004CB90A), FreedListedActor (0x006744C2, 0x004025D2) and TreeListLock
+  (0x0078C56C).
 - 0.1: first release - StaleActionSequence (the crash at 0x005F4406) and a probe for the crash at 0x006C6E0E.
 
 ## Publishing checklist
@@ -55,5 +57,7 @@ harness run of 2026-11-26, `artifacts/harness/`), cropped. Nexus pages of crash 
 - [ ] The OBVR version that carries the orb fix (branch orb-load-crash-1204), if the page is to name it.
 - [ ] The README's "has not been run on Windows yet": both games carry the plugin since 2026-12-02; say what ran on
       Windows, or keep the sentence.
+- [ ] 0.2 (2026-12-11): the MSVC build on Windows and `tools/package-release.sh 0.2` (the Linux build of that day is
+      clang-cl; both games carry it). Publishing is Nadi's call.
 - [ ] Draft created; short description and BBCode pasted; preview checked.
 - [ ] Publish. Then add the Nexus link to README.md and to OBVR's list of companion mods (OBVR's session).

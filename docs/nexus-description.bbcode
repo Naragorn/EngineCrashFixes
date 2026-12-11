@@ -15,6 +15,27 @@ Not a fix yet. When an animation is about to use a part of a model that was alre
 
 One cause it has found so far was a mod's, not the game's: the spell orb of the VR mod OBVR, fixed there. Other mods that hang animated models on a skeleton can run into the same thing, so the probe stays.
 
+[b]3. A script that removes the next thing in line[/b]
+[i]The crash:[/i] a crash logger shows it at [b]0x004CB90A[/b] (TESObjectCELL::RunScripts). Seen twice while flying round the Imperial City with a large mod list.
+
+[i]Why:[/i] every frame the game runs the scripts of the things around you, one after the other, and notes beforehand which thing comes next. When a script removes that next thing, the note points at memory that was given back.
+
+[i]The fix:[/i] after each script the plugin checks that the line is still as it was. If not, the game goes on with the thing that is really next.
+
+[b]4. An actor that is gone but still on the game's lists[/b]
+[i]The crash:[/i] crashes while travelling, at changing places; a crash logger shows them at [b]0x006744C2[/b] (ProcessLists::UpdateMiddleHighList) or [b]0x004025D2[/b].
+
+[i]Why:[/i] the game keeps lists of the actors it has to move and think for. An actor that is removed from the game is taken off one of them only. If it stands on another, the game later works with what is left of it.
+
+[i]The fix:[/i] the moment an actor is removed, it is taken off every list that still names it. That this is the cause of these crashes is read from the game's code; no case has come up in test runs yet, and the log will show the first one.
+
+[b]5. Two threads at the list of trees[/b]
+[i]The crash:[/i] a crash logger shows it at [b]0x0078C56C[/b], with 0x0078D432 and 0x0055FA7D below it. Seen once at Anvil's harbour with Better Cities.
+
+[i]Why:[/i] the game keeps one list of all its tree models. It reads the list every frame to move the trees in the wind, and adds new trees to it from its loading thread. Nothing makes one wait for the other.
+
+[i]The fix:[/i] reading, adding and removing take turns. In a test flight the two threads met at the list once in ninety seconds; with the fix the second one waited. The frame rate stayed the same.
+
 [size=4][b]Tested[/b][/size]
 In the game, with a test script: a hostile Dremora mage fights the player while its 3D is rebuilt six times in the middle of what it is doing. Without the fix the mage's action was left pointing at freed animations five times, twice in the middle of its own spell. With the fix all five were cleared in time. In every run the mage went on fighting and casting.
 
@@ -34,6 +55,7 @@ In EngineCrashFixes.ini:
 [list]
 [*][b]StaleActionSequence[/b]: 1 on (the default), 0 off, 2 only writes each case into the log and changes nothing. Use 2 to see whether it happens in your game.
 [*][b]StaleBlendInterpolator[/b]: 2 the probe on (the default), 0 off. It only writes into the log.
+[*][b]CellScriptWalk[/b], [b]FreedListedActor[/b], [b]TreeListLock[/b]: 1 on (the default), 0 off, 2 only writes each case into the log.
 [*][b]LinesPerMinute[/b]: how many lines a fix may write in a minute while you play (20).
 [/list]
 

@@ -23,7 +23,7 @@ target_include_directories(detour PUBLIC src)
 # One source per fix, beside the memory helpers they share.
 add_library(fixes STATIC src/Memory.cpp src/fixes/StaleActionSequence.cpp
 	src/fixes/GuardedRead.cpp src/fixes/StaleBlendDescribe.cpp src/fixes/StaleBlendInterpolator.cpp
-	src/fixes/CellScriptWalk.cpp)
+	src/fixes/CellScriptWalk.cpp src/fixes/FreedListedActor.cpp src/fixes/TreeListLock.cpp)
 target_include_directories(fixes PUBLIC src)
 target_link_libraries(fixes PUBLIC detour)
 
@@ -55,6 +55,14 @@ add_test(NAME StaleBlendInterpolatorTest COMMAND StaleBlendInterpolatorTest)
 add_executable(CellScriptWalkTest tests/CellScriptWalkTest.cpp)
 target_link_libraries(CellScriptWalkTest PRIVATE logic)
 add_test(NAME CellScriptWalkTest COMMAND CellScriptWalkTest)
+
+add_executable(FreedListedActorTest tests/FreedListedActorTest.cpp)
+target_link_libraries(FreedListedActorTest PRIVATE logic)
+add_test(NAME FreedListedActorTest COMMAND FreedListedActorTest)
+
+add_executable(TreeListLockTest tests/TreeListLockTest.cpp)
+target_link_libraries(TreeListLockTest PRIVATE logic)
+add_test(NAME TreeListLockTest COMMAND TreeListLockTest)
 
 # Windows only: the guarded reads and the probe's description against pages that fault.
 add_executable(GuardedReadTest tests/GuardedReadTest.cpp src/fixes/GuardedRead.cpp)

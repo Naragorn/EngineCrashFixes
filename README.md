@@ -76,6 +76,45 @@ Each case gets a line in the log. That a script's removal is what caused the
 two crashes is read from the game's code, not yet seen in a run; the log line
 will show it.
 
+### 4. An actor that is gone but still on the game's lists (`FreedListedActor`)
+
+**The crash.** Crashes while travelling, at changing places. A crash logger
+shows them at `0x006744C2` (`ProcessLists::UpdateMiddleHighList`) or at
+`0x004025D2` (the game's memory pool). They were seen in test flights round
+the Imperial City, most often on one stretch of the way back, with a large mod
+list and once with no other plugin of this author.
+
+**Why.** The game keeps lists of the actors it has to move and think for,
+sorted by how closely it follows them. When an actor is removed from the
+game, it is taken off the one list it should be on. An actor that stands on
+another list stays there as a pointer to freed memory, and the next walk over
+that list goes through it.
+
+**The fix.** The moment an actor is removed, the plugin looks through all four
+lists and takes it off any that still name it, with the game's own code. Each
+case gets a line in the log. That such an actor is what caused these crashes
+is read from the game's code; no case came up in about seventy test runs with
+the plugin watching, so it is not confirmed.
+
+### 5. Two threads at the list of trees (`TreeListLock`)
+
+**The crash.** A crash logger shows the crash at `0x0078C56C`, with
+`0x0078D432` and `0x0055FA7D` below it. It was seen once at Anvil's harbour
+(Better Cities), without any other plugin of this author.
+
+**Why.** The game keeps one list of all its tree models. Every frame it goes
+through that list to move the trees in the wind. New trees are added to the
+same list from the game's loading thread, and nothing makes one wait for the
+other. When the list has to grow in the very moment it is being read, the
+reader is left with memory that was just given back.
+
+**The fix.** The three places that touch the list (reading it, adding a tree,
+removing a tree) take turns. Each time one had to wait, the log gets a line.
+In a test flight the loading thread and the main thread met at the list once
+in ninety seconds; with the fix the second one waited. It costs nothing that
+could be measured: the frame rate of the flight and of the harbour stayed the
+same.
+
 ## Install
 
 Needs [xOBSE](https://github.com/llde/xOBSE) and Oblivion 1.2.0.416 (tested
@@ -95,6 +134,8 @@ To remove it, delete them.
   part gets one line, not one every frame.
 - `[Fixes] CellScriptWalk=1` turns the fix on, `0` leaves the game's own
   code, `2` only writes each case into the log and changes nothing.
+- `[Fixes] FreedListedActor=1` and `[Fixes] TreeListLock=1` work the same way:
+  `1` on, `0` the game's own code, `2` only writes each case into the log.
 - `[Log] LinesPerMinute=20` is how many lines a fix may write in a minute
   while you play. The ones past that are counted, and the count is written
   with the next line.
