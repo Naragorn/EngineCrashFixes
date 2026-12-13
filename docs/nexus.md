@@ -57,7 +57,9 @@ harness run of 2026-11-26, `artifacts/harness/`), cropped. Nexus pages of crash 
 - [ ] The OBVR version that carries the orb fix (branch orb-load-crash-1204), if the page is to name it.
 - [ ] The README's "has not been run on Windows yet": both games carry the plugin since 2026-12-02; say what ran on
       Windows, or keep the sentence.
-- [ ] 0.2 (2026-12-11): the MSVC build on Windows and `tools/package-release.sh 0.2` (the Linux build of that day is
-      clang-cl; both games carry it). Publishing is Nadi's call.
+- [x] `dist/EngineCrashFixes-0.2.zip` (sha256 aa9649a3...) packed 2026-12-13 with the clang-cl build of 2026-12-11
+      (sha256 b89fcae6..., md5 e90a415b), the one both games carry and every run of 0.2 was made with. No MSVC build
+      of 0.2 exists; one would be other bytes than the ones tested.
+- [ ] Publishing 0.2 is Nadi's call.
 - [ ] Draft created; short description and BBCode pasted; preview checked.
 - [ ] Publish. Then add the Nexus link to README.md and to OBVR's list of companion mods (OBVR's session).

@@ -7,7 +7,7 @@
 #
 #   tools/package-release.sh <version>
 #
-# The DLL is the MSVC build in build-win/ when there is one, else the clang-cl one in build-linux/;
+# The DLL is the newer of the MSVC build in build-win/ and the clang-cl one in build-linux/;
 # it says which. Runs in Git Bash on Windows (zips with Windows' own tar) and on Linux (zip).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,9 +15,9 @@ version="${1:?usage: tools/package-release.sh <version>}"
 
 dll=""
 for candidate in "$root/build-win/EngineCrashFixes.dll" "$root/build-linux/EngineCrashFixes.dll"; do
-	if [[ -f "$candidate" ]]; then
+	# The newer build wins: an MSVC build left over from an earlier version must not be packed as this one.
+	if [[ -f "$candidate" && ( -z "$dll" || "$candidate" -nt "$dll" ) ]]; then
 		dll="$candidate"
-		break
 	fi
 done
 [[ -n "$dll" ]] || { echo "no DLL in build-win/ or build-linux/ - build first (README, Building)" >&2; exit 1; }
