@@ -115,6 +115,56 @@ in ninety seconds; with the fix the second one waited. It costs nothing that
 could be measured: the frame rate of the flight and of the harbour stayed the
 same.
 
+### 6. The list that breaks after hours of play (`DeletionQueue`)
+
+**The crash.** The game ends in the middle of play, after one to several
+hours, anywhere. A crash logger shows an address in `kernel32.dll` or
+`0x006C4671`, with `0x006F9793` (adding to the list) below it.
+
+**Why.** When a sound that moves with a person, an animal or a door ends, the
+game puts that thing's model on a list of things to delete later. On the PC
+nobody ever deletes them: the list is only cleared when you quit. It can hold
+65,520 entries. The next one makes the game copy the whole list into space
+for four. In test runs the list grew by about 170 entries a minute standing
+in the Imperial City's market, and by about 1,100 a minute in a fast flight.
+
+**The fix.** The list is cleared while you play, a little every frame (never
+more than about 0.2 ms), and once more before the game shuts its physics
+down on quitting. In a test the list was filled on purpose: without the fix
+the game crashed, with it more than 66,000 entries went through. It also
+gives back the memory of models that only the list still held.
+
+### 7. A torch taken for a bow (`SavedTorch`)
+
+**The crash.** A guard or another torch bearer goes through a door, or you
+leave the place, and the game crashes at `0x004DE2D1`
+(`TESObjectREFR::RemoveFlames`), with `0x004787AB` below it.
+
+**Why.** When an actor's clothes and weapons are rebuilt while it holds a
+burning torch and puts a bow on its back, the game takes the torch for the
+bow and hangs it on the back. When the bow goes, the torch is deleted with
+it, but the game still believes the actor holds it.
+
+**The fix.** The torch stays in the hand. A test brings the case about: the
+game's own code crashed in one of three runs, with the fix none of five did.
+Engine Bug Fixes (Nexus) fixes the same fault (`bInstallBowAndTorch3DFix`);
+the two work side by side.
+
+### 8. A menu line that a click deleted (`FreedMenuTile`)
+
+**The crash.** Now and then while clicking through a conversation or a menu.
+
+**Why.** A click can make a menu throw away the line that is now under the
+mouse. The game still highlights that line, in memory it already gave back.
+
+**The fix.** The line is left alone. The case came up in a test that drops an
+item in the inventory; it did not crash there, so that this fault crashes the
+32-bit game is read from its code, not seen.
+
+Fixes 7 and 8 and the quitting part of 6 go back to faults the
+[viblivion](https://github.com/new-coke/viblivion) project found. They were
+checked here in the original game's code, and the fixes are written anew.
+
 ## Install
 
 Needs [xOBSE](https://github.com/llde/xOBSE) and Oblivion 1.2.0.416 (tested
@@ -136,6 +186,9 @@ To remove it, delete them.
   code, `2` only writes each case into the log and changes nothing.
 - `[Fixes] FreedListedActor=1` and `[Fixes] TreeListLock=1` work the same way:
   `1` on, `0` the game's own code, `2` only writes each case into the log.
+- `[Fixes] SavedTorch=1`, `[Fixes] FreedMenuTile=1` and `[Fixes]
+  DeletionQueue=1` work the same way; with `2`, DeletionQueue writes the
+  list's length once a minute.
 - `[Log] LinesPerMinute=20` is how many lines a fix may write in a minute
   while you play. The ones past that are counted, and the count is written
   with the next line.

@@ -44,6 +44,8 @@ harness run of 2026-11-26, `artifacts/harness/`), cropped. Nexus pages of crash 
 
 ## Changelog
 
+- 0.3 (not packed): three more fixes - DeletionQueue (a crash after hours of play; 0x006C4671, 0x006F9793),
+  SavedTorch (0x004DE2D1) and FreedMenuTile.
 - 0.2: three more fixes - CellScriptWalk (0x004CB90A), FreedListedActor (0x006744C2, 0x004025D2) and TreeListLock
   (0x0078C56C).
 - 0.1: first release - StaleActionSequence (the crash at 0x005F4406) and a probe for the crash at 0x006C6E0E.

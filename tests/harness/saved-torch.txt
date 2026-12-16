@@ -1,0 +1,58 @@
+# EngineCrashFixes, SavedTorch (src/fixes/SavedTorchLogic.h), in the game.
+#
+# Aelwin Merowald (00185FE1), restrained, at night with a lit torch (0002CF9F), puts on armour (0001C6D1)
+# and a bow (00025231) in one frame - a batch file does it (xOBSE's RunBatchScript), tests/harness/bat/ - so his things are rebuilt with
+# the torch still in his hand and a new bow to sheathe; then the bow is taken off him, which clears
+# everything on his back. Twice. Then the cell is left, which takes the torch off him. At the end the game
+# quits (qqq), for DeletionQueue's line at the shutdown. Aelwin and the order are those of the viblivion
+# project's check of the same fault.
+#
+# Probe (SavedTorch=2): a case line a round; the game may crash after it. Fix (1): the same case lines, no
+# crash.
+# Run through tests/harness/run-scenario.sh, which puts the batch files beside the game.
+
+ini Hands Enabled=1
+ends
+console-at ready tgm
+console-at ready set gamehour to 23
+console-at ready coc WeyeExterior
+console-at give1 00185FE1.runbatchscript "ecftorch.txt" 1
+console-at swap1 00185FE1.runbatchscript "ecfswap.txt" 1
+console-at off1 00185FE1.runbatchscript "ecfoff.txt" 1
+console-at again1 00185FE1.runbatchscript "ecfagain.txt" 1
+console-at swap2 00185FE1.runbatchscript "ecfswap.txt" 1
+console-at off2 00185FE1.runbatchscript "ecfoff.txt" 1
+console-at leave coc TestingHall
+console-at purge pcb
+console-at back coc WeyeExterior
+console-at quit qqq
+
+expect HandScript: console "coc TestingHall" handed to the game
+reject HandScript: WARNING
+
+wait 12
+mark ready
+wait 15
+mark place1
+wait 4
+mark give1
+wait 4
+mark swap1
+wait 3
+mark off1
+wait 3
+mark again1
+wait 4
+mark swap2
+wait 3
+mark off2
+wait 3
+mark leave
+wait 12
+mark purge
+wait 3
+mark back
+wait 15
+mark quit
+wait 20
+mark too-late

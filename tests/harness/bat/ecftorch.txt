@@ -1,0 +1,7 @@
+moveto player
+setrestrained 1
+removeallitems
+additem 0002CF9F 1
+additem 00025231 1
+additem 0001C6D1 1
+equipitem 0002CF9F 1

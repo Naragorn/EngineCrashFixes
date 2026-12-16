@@ -23,7 +23,8 @@ target_include_directories(detour PUBLIC src)
 # One source per fix, beside the memory helpers they share.
 add_library(fixes STATIC src/Memory.cpp src/fixes/StaleActionSequence.cpp
 	src/fixes/GuardedRead.cpp src/fixes/StaleBlendDescribe.cpp src/fixes/StaleBlendInterpolator.cpp
-	src/fixes/CellScriptWalk.cpp src/fixes/FreedListedActor.cpp src/fixes/TreeListLock.cpp)
+	src/fixes/CellScriptWalk.cpp src/fixes/FreedListedActor.cpp src/fixes/TreeListLock.cpp
+	src/fixes/SavedTorch.cpp src/fixes/FreedMenuTile.cpp src/fixes/DeletionQueue.cpp)
 target_include_directories(fixes PUBLIC src)
 target_link_libraries(fixes PUBLIC detour)
 
@@ -63,6 +64,18 @@ add_test(NAME FreedListedActorTest COMMAND FreedListedActorTest)
 add_executable(TreeListLockTest tests/TreeListLockTest.cpp)
 target_link_libraries(TreeListLockTest PRIVATE logic)
 add_test(NAME TreeListLockTest COMMAND TreeListLockTest)
+
+add_executable(SavedTorchTest tests/SavedTorchTest.cpp)
+target_link_libraries(SavedTorchTest PRIVATE logic)
+add_test(NAME SavedTorchTest COMMAND SavedTorchTest)
+
+add_executable(FreedMenuTileTest tests/FreedMenuTileTest.cpp)
+target_link_libraries(FreedMenuTileTest PRIVATE detour)
+add_test(NAME FreedMenuTileTest COMMAND FreedMenuTileTest)
+
+add_executable(DeletionQueueTest tests/DeletionQueueTest.cpp)
+target_link_libraries(DeletionQueueTest PRIVATE logic)
+add_test(NAME DeletionQueueTest COMMAND DeletionQueueTest)
 
 # Windows only: the guarded reads and the probe's description against pages that fault.
 add_executable(GuardedReadTest tests/GuardedReadTest.cpp src/fixes/GuardedRead.cpp)

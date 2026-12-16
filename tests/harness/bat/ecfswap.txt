@@ -1,0 +1,2 @@
+equipitem 0001C6D1
+equipitem 00025231

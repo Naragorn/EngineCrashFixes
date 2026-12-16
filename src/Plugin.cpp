@@ -3,7 +3,10 @@
 
 #include "PluginEntry.h"
 #include "fixes/CellScriptWalk.h"
+#include "fixes/DeletionQueue.h"
 #include "fixes/FreedListedActor.h"
+#include "fixes/FreedMenuTile.h"
+#include "fixes/SavedTorch.h"
 #include "fixes/StaleActionSequence.h"
 #include "fixes/StaleBlendInterpolator.h"
 #include "fixes/TreeListLock.h"
@@ -91,6 +94,18 @@ bool InstallTreeListLock(int mode, uint32_t linesPerMinute) {
 	return ecf::tree_list::Install(mode, linesPerMinute, &Log);
 }
 
+bool InstallSavedTorch(int mode, uint32_t linesPerMinute) {
+	return ecf::saved_torch::Install(mode, linesPerMinute, &Log);
+}
+
+bool InstallFreedMenuTile(int mode, uint32_t linesPerMinute) {
+	return ecf::menu_tile::Install(mode, linesPerMinute, &Log);
+}
+
+bool InstallDeletionQueue(int mode, uint32_t linesPerMinute) {
+	return ecf::deletion_queue::Install(mode, linesPerMinute, &Log);
+}
+
 // The collection. A new fix is one more row: its key under [Fixes], its default, the highest value
 // it knows, its install.
 const ecf::FixModule kFixes[] = {
@@ -99,6 +114,9 @@ const ecf::FixModule kFixes[] = {
 	{"CellScriptWalk", 1, 2, &InstallCellScriptWalk},
 	{"FreedListedActor", 1, 2, &InstallFreedListedActor},
 	{"TreeListLock", 1, 2, &InstallTreeListLock},
+	{"SavedTorch", 1, 2, &InstallSavedTorch},
+	{"FreedMenuTile", 1, 2, &InstallFreedMenuTile},
+	{"DeletionQueue", 1, 2, &InstallDeletionQueue},
 };
 
 const ecf::Host kHost{&ResetLog, &Log, &IniFound, &ReadInt};
