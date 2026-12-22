@@ -180,9 +180,9 @@ through a list, keeps its memory until the game is through. Adding to and
 taking from the lists take turns. In six test flights the loading thread took
 an actor out during such a walk twelve times, and none of them crashed: it
 has to be the very entry the game goes to next. A test build brings that
-about. With the game's own code both flights crashed, reading the same wrong
-value as one of the two crashes; with the fix neither of two did, over a
-hundred such meetings.
+about. With the game's own code all three flights crashed, one of them without
+OBNG, and read the same wrong value as one of the two crashes. With the fix
+none of three did, over 141 such meetings.
 
 Fixes 7 and 8 and the quitting part of 6 go back to faults the
 [viblivion](https://github.com/new-coke/viblivion) project found. They were
