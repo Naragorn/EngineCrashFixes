@@ -287,6 +287,12 @@ builds the DLL with clang-cl against an xwin winsysroot (see
 packs the release zip into `dist/`. `tests/harness/` has the in-game check of
 the first fix.
 
+`ProcessListWalk`'s crash is rare, so a test build forces it: add
+`-DECF_LIST_WALK_STRESS=ON` to the DLL's cmake line (`tests/harness/ListWalkStress.h`
+says what it does). Never release that build; its log says so at the start.
+The route it was flown on, the runs and the addresses are in OBNG's repository,
+`knowledge/release-0.2.0-check.md`.
+
 ## License
 
 GPL-3.0, see LICENSE.

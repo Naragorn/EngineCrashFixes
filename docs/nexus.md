@@ -63,5 +63,8 @@ harness run of 2026-11-26, `artifacts/harness/`), cropped. Nexus pages of crash 
       (sha256 b89fcae6..., md5 e90a415b), the one both games carry and every run of 0.2 was made with. No MSVC build
       of 0.2 exists; one would be other bytes than the ones tested.
 - [ ] Publishing 0.2 is Nadi's call.
+- [ ] 0.3, before it is packed: `ProcessListWalk` (2026-12-22) has run in the harness on Linux only - play it on Windows,
+      measure its cost, and add DeletionQueue, SavedTorch, FreedMenuTile and ProcessListWalk to
+      `docs/nexus-description.bbcode`, which still describes 0.2. No game carries ProcessListWalk yet.
 - [ ] Draft created; short description and BBCode pasted; preview checked.
 - [ ] Publish. Then add the Nexus link to README.md and to OBVR's list of companion mods (OBVR's session).
