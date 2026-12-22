@@ -161,6 +161,29 @@ mouse. The game still highlights that line, in memory it already gave back.
 item in the inventory; it did not crash there, so that this fault crashes the
 32-bit game is read from its code, not seen.
 
+### 9. An actor moved to another list while the game goes through it (`ProcessListWalk`)
+
+**The crash.** Crashes while travelling, when new land loads. A crash logger
+shows them at `0x0067425E` (`ProcessLists::UpdateMiddleHighList`) or at
+`0x005E1DD9` with `0x00673CB4` below it. Each was seen once in test flights
+round the Imperial City with a large mod list.
+
+**Why.** Every frame the game goes through its lists of actors, and notes the
+next entry before it is done with the current one. Meanwhile the loading
+thread brings in new land. When an actor there has changes in the save, that
+thread moves it from one list to another, and nothing makes one wait for the
+other. If the moved actor's entry is the one the game has noted, the game
+goes on in memory that was given back and soon belongs to something else.
+
+**The fix.** An entry taken out by the loading thread, or while the game goes
+through a list, keeps its memory until the game is through. Adding to and
+taking from the lists take turns. In six test flights the loading thread took
+an actor out during such a walk twelve times, and none of them crashed: it
+has to be the very entry the game goes to next. A test build brings that
+about. With the game's own code both flights crashed, reading the same wrong
+value as one of the two crashes; with the fix neither of two did, over a
+hundred such meetings.
+
 Fixes 7 and 8 and the quitting part of 6 go back to faults the
 [viblivion](https://github.com/new-coke/viblivion) project found. They were
 checked here in the original game's code, and the fixes are written anew.
@@ -186,8 +209,8 @@ To remove it, delete them.
   code, `2` only writes each case into the log and changes nothing.
 - `[Fixes] FreedListedActor=1` and `[Fixes] TreeListLock=1` work the same way:
   `1` on, `0` the game's own code, `2` only writes each case into the log.
-- `[Fixes] SavedTorch=1`, `[Fixes] FreedMenuTile=1` and `[Fixes]
-  DeletionQueue=1` work the same way; with `2`, DeletionQueue writes the
+- `[Fixes] SavedTorch=1`, `[Fixes] FreedMenuTile=1`, `[Fixes]
+  ProcessListWalk=1` and `[Fixes] DeletionQueue=1` work the same way; with `2`, DeletionQueue writes the
   list's length once a minute.
 - `[Log] LinesPerMinute=20` is how many lines a fix may write in a minute
   while you play. The ones past that are counted, and the count is written

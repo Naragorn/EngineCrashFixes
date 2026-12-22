@@ -6,6 +6,7 @@
 #include "fixes/DeletionQueue.h"
 #include "fixes/FreedListedActor.h"
 #include "fixes/FreedMenuTile.h"
+#include "fixes/ProcessListWalk.h"
 #include "fixes/SavedTorch.h"
 #include "fixes/StaleActionSequence.h"
 #include "fixes/StaleBlendInterpolator.h"
@@ -106,6 +107,10 @@ bool InstallDeletionQueue(int mode, uint32_t linesPerMinute) {
 	return ecf::deletion_queue::Install(mode, linesPerMinute, &Log);
 }
 
+bool InstallProcessListWalk(int mode, uint32_t linesPerMinute) {
+	return ecf::list_walk::Install(mode, linesPerMinute, &Log);
+}
+
 // The collection. A new fix is one more row: its key under [Fixes], its default, the highest value
 // it knows, its install.
 const ecf::FixModule kFixes[] = {
@@ -117,6 +122,7 @@ const ecf::FixModule kFixes[] = {
 	{"SavedTorch", 1, 2, &InstallSavedTorch},
 	{"FreedMenuTile", 1, 2, &InstallFreedMenuTile},
 	{"DeletionQueue", 1, 2, &InstallDeletionQueue},
+	{"ProcessListWalk", 1, 2, &InstallProcessListWalk},
 };
 
 const ecf::Host kHost{&ResetLog, &Log, &IniFound, &ReadInt};

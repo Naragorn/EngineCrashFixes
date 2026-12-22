@@ -24,7 +24,8 @@ target_include_directories(detour PUBLIC src)
 add_library(fixes STATIC src/Memory.cpp src/fixes/StaleActionSequence.cpp
 	src/fixes/GuardedRead.cpp src/fixes/StaleBlendDescribe.cpp src/fixes/StaleBlendInterpolator.cpp
 	src/fixes/CellScriptWalk.cpp src/fixes/FreedListedActor.cpp src/fixes/TreeListLock.cpp
-	src/fixes/SavedTorch.cpp src/fixes/FreedMenuTile.cpp src/fixes/DeletionQueue.cpp)
+	src/fixes/SavedTorch.cpp src/fixes/FreedMenuTile.cpp src/fixes/DeletionQueue.cpp
+	src/fixes/ProcessListWalk.cpp)
 target_include_directories(fixes PUBLIC src)
 target_link_libraries(fixes PUBLIC detour)
 
@@ -33,6 +34,12 @@ target_include_directories(plugin_entry PUBLIC src)
 
 add_library(EngineCrashFixes SHARED src/Plugin.cpp)
 target_link_libraries(EngineCrashFixes PRIVATE plugin_entry fixes)
+
+# Never for a release: makes the loading thread's removals meet the walk (tests/harness/ListWalkStress.h).
+option(ECF_LIST_WALK_STRESS "Force the meeting ProcessListWalk is for" OFF)
+if(ECF_LIST_WALK_STRESS)
+	target_compile_definitions(fixes PRIVATE ECF_LIST_WALK_STRESS)
+endif()
 
 # The tests, for the MSVC build on Windows; on Linux tests/CMakeLists.txt builds them natively.
 enable_testing()
@@ -76,6 +83,10 @@ add_test(NAME FreedMenuTileTest COMMAND FreedMenuTileTest)
 add_executable(DeletionQueueTest tests/DeletionQueueTest.cpp)
 target_link_libraries(DeletionQueueTest PRIVATE logic)
 add_test(NAME DeletionQueueTest COMMAND DeletionQueueTest)
+
+add_executable(ProcessListWalkTest tests/ProcessListWalkTest.cpp)
+target_link_libraries(ProcessListWalkTest PRIVATE logic)
+add_test(NAME ProcessListWalkTest COMMAND ProcessListWalkTest)
 
 # Windows only: the guarded reads and the probe's description against pages that fault.
 add_executable(GuardedReadTest tests/GuardedReadTest.cpp src/fixes/GuardedRead.cpp)
